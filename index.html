@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Laporan Keuangan Masjid</title>
+  <style>
+    :root {
+      --bg: #f4f9f6;
+      --surface: #ffffff;
+      --surface-soft: #f0fdf4;
+      --primary: #064e3b;
+      --primary-hover: #047857;
+      --accent: #10b981;
+      --accent-soft: #ecfdf5;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --text: #0f241c;
+      --muted: #4b6358;
+      --border: #d1e5dc;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(6, 78, 59, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #e9f6ef 0%, var(--bg) 220px);
+      color: var(--text);
+      padding-bottom: 48px;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(135deg, var(--primary) 0%, #065f46 100%);
+      color: #ecfdf5;
+      padding: 14px 16px;
+      border-bottom: 2px solid var(--accent);
+      box-shadow: 0 4px 16px rgba(6, 78, 59, 0.16);
+    }
+    .header-row {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    header p { margin: 2px 0 0; font-size: 12px; color: #a7f3d0; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(236, 253, 245, 0.16);
+      border: 1px solid rgba(167, 243, 208, 0.35);
+      color: #ecfdf5;
+      white-space: nowrap;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ecfdf5;
+      border: 1px solid rgba(167, 243, 208, 0.4);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .container { max-width: 780px; margin: 0 auto; padding: 14px; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat .label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat .val { font-size: 15px; font-weight: 700; margin-top: 5px; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .masuk { color: #047857; }
+    .keluar { color: var(--danger); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 11px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 15px;
+      background: #ffffff;
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    textarea { min-height: 68px; resize: vertical; }
+
+    .preview-box {
+      margin-top: 8px;
+      display: none;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px;
+      background: var(--surface-soft);
+    }
+    .preview-box img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 9px;
+      background: #e6f4ec;
+    }
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 7px;
+    }
+
+    button.btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      color: #ecfdf5;
+      box-shadow: 0 4px 12px rgba(6, 78, 59, 0.2);
+    }
+    button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm:hover { background: #d1fae5; }
+
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .toolbar select, .toolbar input { font-size: 13px; padding: 9px 10px; }
+
+    .trx {
+      border-top: 1px solid #e6f0ea;
+      padding: 12px 0;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .trx:first-child { border-top: 0; padding-top: 0; }
+    .trx-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--accent-soft);
+      cursor: pointer;
+    }
+    .trx-body { flex: 1; min-width: 0; }
+    .trx-top { display: flex; justify-content: space-between; gap: 8px; }
+    .trx-cat { font-weight: 700; font-size: 14px; color: var(--text); }
+    .trx-amt { font-weight: 700; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .trx-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .trx-note { font-size: 13px; margin-top: 4px; word-break: break-word; }
+    .trx-actions { margin-top: 6px; }
+    .btn-del {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 36, 26, 0.76);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 740px;
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .modal-img { max-width: 100%; max-height: 85vh; border-radius: 14px; border: 2px solid rgba(16, 185, 129, 0.45); }
+    .report-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    .report-table th {
+      background: var(--primary);
+      color: #ecfdf5;
+      padding: 9px 8px;
+      text-align: left;
+      font-weight: 600;
+    }
+    .report-table td {
+      border-bottom: 1px solid #e2efe8;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .report-table tbody tr:nth-child(even) { background: var(--surface-soft); }
+    .report-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .report-summary > div {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #ecfdf5;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 480px) {
+      .summary, .report-summary { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media print {
+      header, .container, .toast, #imgModal, #pinModal { display: none !important; }
+      #reportModal { position: static; background: none; padding: 0; display: block !important; }
+      .modal-card { max-height: none; box-shadow: none; border: 0; padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div>
+        <h1 id="masjidTitle">Laporan Keuangan Masjid</h1>
+        <p>Transparansi Kas &amp; Bukti Foto</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge" id="roleBadge">Mode Jamaah (Baca Saja)</span>
+        <button class="btn-ghost" type="button" onclick="openReportPreview()">Preview Laporan</button>
+        <button class="btn-ghost" id="btnAdminPin" type="button" onclick="openPinModal()">Login Pengurus</button>
+        <button class="btn-ghost" id="btnLogoutAdmin" type="button" onclick="logoutAdmin()" style="display:none;">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary">
+      <div class="stat">
+        <div class="label">Kas Masuk</div>
+        <div class="val masuk" id="sumMasuk">Rp 0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Kas Keluar</div>
+        <div class="val keluar" id="sumKeluar">Rp 0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Saldo Akhir</div>
+        <div class="val" id="sumSaldo">Rp 0</div>
+      </div>
+    </section>
+
+    <section class="card" id="formCard" style="display:none;">
+      <h2>Tambah Transaksi</h2>
+      <form id="trxForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="tanggal">Tanggal</label>
+            <input type="date" id="tanggal" required />
+          </div>
+          <div class="field">
+            <label for="jenis">Jenis</label>
+            <select id="jenis" required>
+              <option value="Masuk">Kas Masuk</option>
+              <option value="Keluar">Kas Keluar</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="kategori">Kategori</label>
+            <select id="kategori" required>
+              <option value="Infaq Jumat">Infaq Jumat</option>
+              <option value="Kotak Amal Harian">Kotak Amal Harian</option>
+              <option value="Zakat / Sedekah">Zakat / Sedekah</option>
+              <option value="Listrik & Air">Listrik &amp; Air</option>
+              <option value="Kebersihan & Konsumsi">Kebersihan &amp; Konsumsi</option>
+              <option value="Renovasi & Pemeliharaan">Renovasi &amp; Pemeliharaan</option>
+              <option value="Sosial / Santunan">Sosial / Santunan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="nominal">Nominal (Rp)</label>
+            <input type="number" id="nominal" min="1" step="1" inputmode="numeric" placeholder="contoh: 250000" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="keterangan">Keterangan</label>
+          <textarea id="keterangan" placeholder="Contoh: Nota pembelian lampu LED & kabel"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="foto">Foto Bukti (Kamera / Galeri)</label>
+          <input type="file" id="foto" accept="image/*" capture="environment" />
+          <div class="preview-box" id="previewBox">
+            <img id="previewImg" alt="Pratinjau bukti transaksi" />
+            <div class="preview-meta">
+              <span id="previewInfo">Siap diunggah</span>
+              <button type="button" class="btn-sm" onclick="clearPhoto()">Hapus Foto</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn" id="btnSubmit" type="submit">Simpan Transaksi</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Riwayat Transaksi</h2>
+        <button type="button" class="btn-sm" onclick="loadData()">Refresh</button>
+      </div>
+      <div class="toolbar">
+        <select id="filterJenis">
+          <option value="ALL">Semua Jenis</option>
+          <option value="Masuk">Masuk</option>
+          <option value="Keluar">Keluar</option>
+        </select>
+        <input type="month" id="filterBulan" />
+      </div>
+      <div id="listContainer">Memuat data...</div>
+    </section>
+  </main>
+
+  <div class="modal" id="imgModal" onclick="closeModal('imgModal')">
+    <img class="modal-img" id="modalImg" alt="Bukti transaksi penuh" onclick="event.stopPropagation()" />
+  </div>
+
+  <div class="modal" id="reportModal" onclick="closeModal('reportModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="card-head no-print">
+        <h2>Preview Laporan Keuangan</h2>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-sm" onclick="window.print()">Cetak / PDF</button>
+          <button type="button" class="btn-sm" onclick="closeModal('reportModal')">Tutup</button>
+        </div>
+      </div>
+      <div id="reportMasjid" style="font-weight:700;font-size:15px;color:var(--primary);"></div>
+      <div id="reportPeriode" class="trx-meta">Periode: Semua Waktu</div>
+      <div class="report-summary">
+        <div>Kas Masuk: <strong class="masuk" id="repMasuk">Rp 0</strong></div>
+        <div>Kas Keluar: <strong class="keluar" id="repKeluar">Rp 0</strong></div>
+        <div>Saldo: <strong id="repSaldo">Rp 0</strong></div>
+      </div>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Kategori</th>
+            <th>Keterangan</th>
+            <th>Nominal</th>
+          </tr>
+        </thead>
+        <tbody id="reportBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal" id="pinModal" onclick="closeModal('pinModal')">
+    <div class="modal-card" style="max-width:400px;" onclick="event.stopPropagation()">
+      <div class="card-head">
+        <h2>Masuk Mode Pengurus</h2>
+        <button type="button" class="btn-sm" onclick="closeModal('pinModal')">Tutup</button>
+      </div>
+      <div class="field">
+        <label for="pinInput">PIN Pengurus DKM</label>
+        <input type="password" id="pinInput" placeholder="Masukkan PIN" />
+      </div>
+      <button type="button" class="btn" onclick="submitPin()">Verifikasi PIN</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Ganti dengan URL Web App Google Apps Script (/exec) setelah di-deploy
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/GANTI_WITH_DEPLOYMENT_ID/exec';
+
+    let allItems = [];
+    let isAdmin = false;
+    let sessionAdmin = false;
+    let adminPin = '';
+    let namaMasjid = 'Laporan Keuangan Masjid';
+    let compressedPhoto = null;
+
+    const fmtRp = n => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openPinModal() { document.getElementById('pinInput').value = ''; openModal('pinModal'); }
+
+    // Bridge: pakai fetch() saat di-host di GitHub Pages, atau google.script.run jika di dalam GAS
+    function apiCall(action, payload = {}, pin = '') {
+      const hasGasBridge = !!(window.google && google.script && google.script.run);
+      const isPlaceholderUrl = !GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('GANTI_WITH_DEPLOYMENT_ID');
+
+      if (hasGasBridge && isPlaceholderUrl) {
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+          if (action === 'getTransactions') runner.getTransactions(pin);
+          else if (action === 'verifyAdminPin') runner.verifyAdminPin(pin);
+          else if (action === 'addTransaction') runner.addTransaction(payload, pin);
+          else if (action === 'deleteTransaction') runner.deleteTransaction(payload.id, pin);
+          else reject(new Error('Aksi tidak dikenal: ' + action));
+        });
+      }
+
+      if (isPlaceholderUrl) {
+        return Promise.reject(new Error('Atur GAS_WEB_APP_URL terlebih dahulu di index.html'));
+      }
+
+      // text/plain menghindari CORS preflight OPTIONS yang sering gagal di Apps Script
+      return fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload, pin })
+      })
+        .then(async res => {
+          const text = await res.text();
+          let data;
+          try { data = JSON.parse(text); } catch (e) { throw new Error('Respons server tidak valid'); }
+          if (!res.ok || data.error) throw new Error(data.error || 'Permintaan gagal');
+          return data.data !== undefined ? data.data : data;
+        });
+    }
+
+    function clearPhoto() {
+      compressedPhoto = null;
+      document.getElementById('foto').value = '';
+      document.getElementById('previewImg').src = '';
+      document.getElementById('previewBox').style.display = 'none';
+    }
+
+    function applyRoleUI() {
+      document.getElementById('formCard').style.display = isAdmin ? 'block' : 'none';
+      document.getElementById('roleBadge').textContent = isAdmin ? 'Pengurus (Edit)' : 'Mode Jamaah (Baca Saja)';
+      document.getElementById('btnAdminPin').style.display = isAdmin ? 'none' : 'inline-block';
+      document.getElementById('btnLogoutAdmin').style.display = isAdmin ? 'inline-block' : 'none';
+    }
+
+    function logoutAdmin() {
+      adminPin = '';
+      isAdmin = false;
+      clearPhoto();
+      applyRoleUI();
+      renderList();
+      if (sessionAdmin) {
+        showToast('Tampilan disembunyikan (email Anda masih terdaftar sebagai pengurus)');
+      } else {
+        showToast('Keluar dari mode pengurus');
+      }
+    }
+
+    function getFilteredItems() {
+      const jenisFilter = document.getElementById('filterJenis').value;
+      const bulanFilter = document.getElementById('filterBulan').value;
+      return allItems.filter(it => {
+        const okJenis = jenisFilter === 'ALL' || it.jenis === jenisFilter;
+        const okBulan = !bulanFilter || it.tanggal.startsWith(bulanFilter);
+        return okJenis && okBulan;
+      });
+    }
+
+    function openReportPreview() {
+      const items = getFilteredItems();
+      const bulan = document.getElementById('filterBulan').value || 'Semua Waktu';
+      const jenis = document.getElementById('filterJenis').value;
+      let masuk = 0, keluar = 0;
+
+      items.forEach(it => {
+        if (it.jenis === 'Masuk') masuk += it.nominal;
+        if (it.jenis === 'Keluar') keluar += it.nominal;
+      });
+
+      document.getElementById('reportMasjid').textContent = namaMasjid;
+      document.getElementById('reportPeriode').textContent = `Periode: ${bulan} • Jenis: ${jenis}`;
+      document.getElementById('repMasuk').textContent = fmtRp(masuk);
+      document.getElementById('repKeluar').textContent = fmtRp(keluar);
+      document.getElementById('repSaldo').textContent = fmtRp(masuk - keluar);
+
+      document.getElementById('reportBody').innerHTML = items.length
+        ? items.map(it => `
+            <tr>
+              <td>${escapeHtml(it.tanggal)}</td>
+              <td>${escapeHtml(it.kategori)}</td>
+              <td>${escapeHtml(it.keterangan || '-')}</td>
+              <td class="${it.jenis === 'Masuk' ? 'masuk' : 'keluar'}">
+                ${it.jenis === 'Masuk' ? '+' : '-'} ${fmtRp(it.nominal)}
+              </td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="4" class="trx-meta">Tidak ada data pada filter ini.</td></tr>';
+
+      openModal('reportModal');
+    }
+
+    function submitPin() {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) return showToast('Masukkan PIN terlebih dahulu');
+
+      apiCall('verifyAdminPin', {}, pin)
+        .then(res => {
+          if (res.isAdmin) {
+            adminPin = pin;
+            isAdmin = true;
+            applyRoleUI();
+            renderList();
+            closeModal('pinModal');
+            showToast('Mode pengurus aktif');
+          } else {
+            showToast('PIN tidak sesuai');
+          }
+        })
+        .catch(err => showToast('Gagal: ' + err.message));
+    }
+
+    document.getElementById('foto').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) { clearPhoto(); return; }
+
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const image = new Image();
+      image.src = dataUrl;
+      await new Promise(r => image.onload = r);
+
+      const maxSide = 1280;
+      let w = image.width, h = image.height;
+      if (w > maxSide || h > maxSide) {
+        if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+        else { w = Math.round(w * maxSide / h); h = maxSide; }
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(image, 0, 0, w, h);
+
+      const compressedUrl = canvas.toDataURL('image/jpeg', 0.78);
+      const approxKb = Math.round((compressedUrl.length * 3) / 4 / 1024);
+
+      compressedPhoto = { mimeType: 'image/jpeg', base64: compressedUrl.split(',')[1] };
+      document.getElementById('previewImg').src = compressedUrl;
+      document.getElementById('previewInfo').textContent = `Preview siap (~${approxKb} KB)`;
+      document.getElementById('previewBox').style.display = 'block';
+    });
+
+    function renderList() {
+      const container = document.getElementById('listContainer');
+      const filtered = getFilteredItems();
+
+      if (!filtered.length) {
+        container.innerHTML = '<p class="trx-meta">Belum ada transaksi sesuai filter.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(it => {
+        const isMasuk = it.jenis === 'Masuk';
+        const thumb = it.fotoUrl
+          ? `<img class="trx-thumb" src="${it.fotoUrl}" alt="Bukti" onclick="openPhotoModal('${it.fotoUrl}')" loading="lazy" />`
+          : `<div class="trx-thumb"></div>`;
+        const delBtn = isAdmin
+          ? `<div class="trx-actions"><button class="btn-del" onclick="handleDelete('${it.id}')">Hapus</button></div>`
+          : '';
+
+        return `
+          <div class="trx">
+            ${thumb}
+            <div class="trx-body">
+              <div class="trx-top">
+                <div class="trx-cat">${escapeHtml(it.kategori)}</div>
+                <div class="trx-amt ${isMasuk ? 'masuk' : 'keluar'}">${isMasuk ? '+' : '-'} ${fmtRp(it.nominal)}</div>
+              </div>
+              <div class="trx-meta">${escapeHtml(it.tanggal)} • ${escapeHtml(it.jenis)}</div>
+              ${it.keterangan ? `<div class="trx-note">${escapeHtml(it.keterangan)}</div>` : ''}
+              ${delBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPhotoModal(url) {
+      document.getElementById('modalImg').src = url;
+      openModal('imgModal');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    function loadData() {
+      apiCall('getTransactions', {}, adminPin)
+        .then(res => {
+          allItems = res.items || [];
+          sessionAdmin = Boolean(res.email && res.isAdmin && !adminPin);
+          isAdmin = Boolean(res.isAdmin || adminPin);
+          if (res.namaMasjid) {
+            namaMasjid = res.namaMasjid;
+            document.getElementById('masjidTitle').textContent = namaMasjid;
+          }
+          applyRoleUI();
+          document.getElementById('sumMasuk').textContent = fmtRp(res.summary.masuk);
+          document.getElementById('sumKeluar').textContent = fmtRp(res.summary.keluar);
+          document.getElementById('sumSaldo').textContent = fmtRp(res.summary.saldo);
+          renderList();
+        })
+        .catch(err => {
+          document.getElementById('listContainer').innerHTML =
+            '<p class="trx-meta">Gagal memuat: ' + escapeHtml(err.message) + '</p>';
+        });
+    }
+
+    document.getElementById('trxForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const payload = {
+        tanggal: document.getElementById('tanggal').value,
+        jenis: document.getElementById('jenis').value,
+        kategori: document.getElementById('kategori').value,
+        nominal: document.getElementById('nominal').value,
+        keterangan: document.getElementById('keterangan').value,
+        fotoBase64: compressedPhoto ? compressedPhoto.base64 : '',
+        fotoMimeType: compressedPhoto ? compressedPhoto.mimeType : ''
+      };
+
+      apiCall('addTransaction', payload, adminPin)
+        .then(() => {
+          showToast('Transaksi tersimpan');
+          e.target.reset();
+          document.getElementById('tanggal').valueAsDate = new Date();
+          clearPhoto();
+          btn.disabled = false;
+          btn.textContent = 'Simpan Transaksi';
+          loadData();
+        })
+        .catch(err => {
+          showToast('Gagal: ' + err.message);
+          btn.disabled = false;
+          btn.textContent = 'Simpan Transaksi';
+        });
+    });
+
+    function handleDelete(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      apiCall('deleteTransaction', { id }, adminPin)
+        .then(() => {
+          showToast('Transaksi dihapus');
+          loadData();
+        })
+        .catch(err => showToast('Gagal: ' + err.message));
+    }
+
+    document.getElementById('filterJenis').addEventListener('change', renderList);
+    document.getElementById('filterBulan').addEventListener('change', renderList);
+    document.getElementById('tanggal').valueAsDate = new Date();
+    loadData();
+  </script>
+</body>
+</html>
